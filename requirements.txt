@@ -1,3 +1,5 @@
 Flask
 google-genai
 flask-cors
+python-dotenv
+pydantic

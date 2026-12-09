@@ -74,7 +74,22 @@
         </div>
       </div>
 
-      <div class="flex items-center gap-3">
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- History Drawer Toggle Button -->
+        <button
+          id="history-toggle-btn"
+          type="button"
+          class="flex items-center gap-1.5 p-2 px-3 rounded-xl border border-border-light dark:border-border-dark bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-all cursor-pointer text-xs font-medium"
+          aria-label="Buka riwayat rekomendasi"
+        >
+          <span class="material-symbols-outlined text-lg">history</span>
+          <span class="hidden sm:inline">Riwayat</span>
+          <span
+            id="history-count-badge"
+            class="hidden px-1.5 py-0.5 rounded-full bg-primary text-white text-[10px] font-bold leading-none"
+          >0</span>
+        </button>
+
         <!-- Theme Toggle Button -->
         <button
           id="theme-toggle"
@@ -147,13 +162,13 @@
                 Jumlah Rekomendasi
               </label>
               <div class="flex gap-2" id="recommendation-count-container">
-                <button type="button" class="rec-count-btn selected flex-1 py-2 px-3 rounded-xl border border-border-light dark:border-border-dark font-semibold text-xs transition-all" data-value="3">
+                <button type="button" class="rec-count-btn selected flex-1 py-2 px-3 rounded-xl border border-border-light dark:border-border-dark font-semibold text-xs transition-all" data-value="3" aria-pressed="true">
                   3 Pilihan
                 </button>
-                <button type="button" class="rec-count-btn flex-1 py-2 px-3 rounded-xl border border-border-light dark:border-border-dark text-slate-600 dark:text-slate-300 font-semibold text-xs transition-all hover:bg-slate-100 dark:hover:bg-slate-700" data-value="4">
+                <button type="button" class="rec-count-btn flex-1 py-2 px-3 rounded-xl border border-border-light dark:border-border-dark text-slate-600 dark:text-slate-300 font-semibold text-xs transition-all hover:bg-slate-100 dark:hover:bg-slate-700" data-value="4" aria-pressed="false">
                   4 Pilihan
                 </button>
-                <button type="button" class="rec-count-btn flex-1 py-2 px-3 rounded-xl border border-border-light dark:border-border-dark text-slate-600 dark:text-slate-300 font-semibold text-xs transition-all hover:bg-slate-100 dark:hover:bg-slate-700" data-value="5">
+                <button type="button" class="rec-count-btn flex-1 py-2 px-3 rounded-xl border border-border-light dark:border-border-dark text-slate-600 dark:text-slate-300 font-semibold text-xs transition-all hover:bg-slate-100 dark:hover:bg-slate-700" data-value="5" aria-pressed="false">
                   5 Pilihan
                 </button>
               </div>
@@ -247,22 +262,79 @@
                 </button>
               </div>
             </div>
+
+            <!-- 5. Operating System Filter -->
+            <div>
+              <div class="flex justify-between items-center mb-2">
+                <label class="text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
+                  Sistem Operasi (OS)
+                </label>
+                <span class="text-[11px] font-medium text-slate-400">Opsional</span>
+              </div>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="os-filter-container">
+                <button type="button" class="os-option-btn selected py-2 px-2.5 rounded-xl border border-border-light dark:border-border-dark font-semibold text-xs transition-all" data-value="Semua OS" aria-pressed="true">
+                  Semua OS
+                </button>
+                <button type="button" class="os-option-btn py-2 px-2.5 rounded-xl border border-border-light dark:border-border-dark text-slate-600 dark:text-slate-300 font-semibold text-xs transition-all hover:bg-slate-100 dark:hover:bg-slate-700" data-value="Windows" aria-pressed="false">
+                  Windows
+                </button>
+                <button type="button" class="os-option-btn py-2 px-2.5 rounded-xl border border-border-light dark:border-border-dark text-slate-600 dark:text-slate-300 font-semibold text-xs transition-all hover:bg-slate-100 dark:hover:bg-slate-700" data-value="macOS" aria-pressed="false">
+                  macOS
+                </button>
+                <button type="button" class="os-option-btn py-2 px-2.5 rounded-xl border border-border-light dark:border-border-dark text-slate-600 dark:text-slate-300 font-semibold text-xs transition-all hover:bg-slate-100 dark:hover:bg-slate-700" data-value="Linux" aria-pressed="false">
+                  Linux
+                </button>
+              </div>
+            </div>
+
+            <!-- 6. Brand Filter (Optional, Max 3) -->
+            <div>
+              <div class="flex justify-between items-center mb-2">
+                <label class="text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
+                  Filter Merek
+                </label>
+                <span class="text-[11px] font-medium text-slate-400">Opsional • Maks. 3</span>
+              </div>
+              <div class="flex flex-wrap gap-1.5" id="brand-filter-container">
+                <button type="button" class="brand-chip px-2.5 py-1.5 rounded-lg border border-border-light dark:border-border-dark bg-slate-50/70 dark:bg-slate-700/40 text-slate-700 dark:text-slate-200 font-semibold text-[11px] transition-all" data-value="ASUS" aria-pressed="false">ASUS</button>
+                <button type="button" class="brand-chip px-2.5 py-1.5 rounded-lg border border-border-light dark:border-border-dark bg-slate-50/70 dark:bg-slate-700/40 text-slate-700 dark:text-slate-200 font-semibold text-[11px] transition-all" data-value="Lenovo" aria-pressed="false">Lenovo</button>
+                <button type="button" class="brand-chip px-2.5 py-1.5 rounded-lg border border-border-light dark:border-border-dark bg-slate-50/70 dark:bg-slate-700/40 text-slate-700 dark:text-slate-200 font-semibold text-[11px] transition-all" data-value="Acer" aria-pressed="false">Acer</button>
+                <button type="button" class="brand-chip px-2.5 py-1.5 rounded-lg border border-border-light dark:border-border-dark bg-slate-50/70 dark:bg-slate-700/40 text-slate-700 dark:text-slate-200 font-semibold text-[11px] transition-all" data-value="HP" aria-pressed="false">HP</button>
+                <button type="button" class="brand-chip px-2.5 py-1.5 rounded-lg border border-border-light dark:border-border-dark bg-slate-50/70 dark:bg-slate-700/40 text-slate-700 dark:text-slate-200 font-semibold text-[11px] transition-all" data-value="Apple" aria-pressed="false">Apple</button>
+                <button type="button" class="brand-chip px-2.5 py-1.5 rounded-lg border border-border-light dark:border-border-dark bg-slate-50/70 dark:bg-slate-700/40 text-slate-700 dark:text-slate-200 font-semibold text-[11px] transition-all" data-value="MSI" aria-pressed="false">MSI</button>
+                <button type="button" class="brand-chip px-2.5 py-1.5 rounded-lg border border-border-light dark:border-border-dark bg-slate-50/70 dark:bg-slate-700/40 text-slate-700 dark:text-slate-200 font-semibold text-[11px] transition-all" data-value="Dell" aria-pressed="false">Dell</button>
+                <button type="button" class="brand-chip px-2.5 py-1.5 rounded-lg border border-border-light dark:border-border-dark bg-slate-50/70 dark:bg-slate-700/40 text-slate-700 dark:text-slate-200 font-semibold text-[11px] transition-all" data-value="Advan" aria-pressed="false">Advan</button>
+                <button type="button" class="brand-chip px-2.5 py-1.5 rounded-lg border border-border-light dark:border-border-dark bg-slate-50/70 dark:bg-slate-700/40 text-slate-700 dark:text-slate-200 font-semibold text-[11px] transition-all" data-value="Axioo" aria-pressed="false">Axioo</button>
+                <button type="button" class="brand-chip px-2.5 py-1.5 rounded-lg border border-border-light dark:border-border-dark bg-slate-50/70 dark:bg-slate-700/40 text-slate-700 dark:text-slate-200 font-semibold text-[11px] transition-all" data-value="Infinix" aria-pressed="false">Infinix</button>
+              </div>
+              <p class="text-[11px] text-slate-400 mt-1.5">Kosongkan untuk menampilkan semua merek terbaik.</p>
+            </div>
+          </div>
+
+          <!-- Inline Form Validation Error -->
+          <div
+            id="form-error"
+            role="alert"
+            class="hidden mt-5 p-3 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/60 text-red-700 dark:text-red-300 text-xs font-medium flex items-start gap-2"
+          >
+            <span class="material-symbols-outlined text-base flex-shrink-0 mt-0.5">warning</span>
+            <span id="form-error-text"></span>
           </div>
 
           <!-- Action Buttons -->
-          <div class="mt-8 pt-4 border-t border-border-light dark:border-border-dark space-y-2.5">
+          <div class="mt-6 pt-4 border-t border-border-light dark:border-border-dark space-y-2.5">
             <button
               id="get-recommendations-btn"
               type="button"
-              class="w-full bg-primary hover:bg-blue-700 text-white font-bold py-3.5 px-4 rounded-xl shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98]"
+              class="w-full bg-primary hover:bg-blue-700 disabled:opacity-60 disabled:cursor-not-allowed text-white font-bold py-3.5 px-4 rounded-xl shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98]"
             >
-              <span class="material-symbols-outlined text-xl">auto_awesome</span>
-              <span>Dapatkan Rekomendasi</span>
+              <span id="get-recommendations-icon" class="material-symbols-outlined text-xl">auto_awesome</span>
+              <span id="get-recommendations-label">Dapatkan Rekomendasi</span>
             </button>
             <button
               id="reset-btn"
               type="button"
-              class="w-full bg-transparent border border-border-light dark:border-border-dark text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 font-semibold py-2.5 px-4 rounded-xl transition-all text-xs cursor-pointer"
+              class="w-full bg-transparent border border-border-light dark:border-border-dark text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 disabled:opacity-60 disabled:cursor-not-allowed font-semibold py-2.5 px-4 rounded-xl transition-all text-xs cursor-pointer"
             >
               Reset Pilihan
             </button>
@@ -335,6 +407,31 @@
             </div>
           </div>
 
+          <!-- State 2.5: Error State -->
+          <div
+            id="error-state"
+            role="alert"
+            class="hidden bg-card-light dark:bg-card-dark rounded-2xl border border-red-200 dark:border-red-900/60 flex flex-col items-center justify-center p-8 md:p-12 text-center min-h-[420px] shadow-sm fade-in"
+          >
+            <div class="w-20 h-20 mb-5 rounded-2xl bg-red-50 dark:bg-red-950/60 flex items-center justify-center text-red-600 dark:text-red-400">
+              <span class="material-symbols-outlined text-5xl">error</span>
+            </div>
+            <h2 class="text-lg md:text-xl font-bold text-slate-900 dark:text-white mb-2">
+              Gagal Memuat Rekomendasi
+            </h2>
+            <p id="error-message" class="text-sm text-slate-500 dark:text-slate-400 max-w-md leading-relaxed mb-6">
+              Terjadi kendala saat menghubungi layanan AI.
+            </p>
+            <button
+              id="retry-btn"
+              type="button"
+              class="inline-flex items-center justify-center gap-2 bg-primary hover:bg-blue-700 text-white font-semibold py-2.5 px-5 rounded-xl shadow-sm transition-all text-xs cursor-pointer"
+            >
+              <span class="material-symbols-outlined text-base">refresh</span>
+              <span>Coba Lagi</span>
+            </button>
+          </div>
+
           <!-- State 3: Recommendation Results -->
           <div id="results-section" class="hidden space-y-6 fade-in">
             <!-- Results Header -->
@@ -343,10 +440,18 @@
                 <h2 class="font-bold text-slate-900 dark:text-white text-base md:text-lg flex items-center gap-2">
                   <span>🎯 Hasil Rekomendasi AI</span>
                 </h2>
-                <p class="text-xs text-slate-500 dark:text-slate-400">
+                <p id="results-summary" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                   Berikut laptop terbaik yang dikurasi khusus untuk profil Anda.
                 </p>
               </div>
+              <span
+                id="grounding-badge"
+                class="hidden self-start sm:self-center inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 text-[11px] font-semibold flex-shrink-0"
+                title="Rekomendasi diperkaya data pencarian web Google Search"
+              >
+                <span class="material-symbols-outlined text-sm">travel_explore</span>
+                <span>Google Search</span>
+              </span>
             </div>
 
             <!-- Recommendation Cards List -->
@@ -364,7 +469,7 @@
                     <span>Bagan Komparasi Metrik AI</span>
                   </h3>
                   <p class="text-xs text-slate-500 dark:text-slate-400">
-                    Bandingkan aspek performa, portabilitas, baterai, layar, dan *value* (skala 1-10).
+                    Bandingkan aspek performa, portabilitas, baterai, layar, dan <em>value</em> (skala 1-10).
                   </p>
                 </div>
                 <!-- Chart Type Switcher Pills -->
@@ -372,6 +477,7 @@
                   <button
                     id="chart-radar-btn"
                     type="button"
+                    aria-pressed="true"
                     class="px-3 py-1 text-xs font-semibold rounded-lg bg-white dark:bg-slate-800 text-primary dark:text-blue-400 shadow-sm transition-all cursor-pointer"
                   >
                     Radar Chart
@@ -379,6 +485,7 @@
                   <button
                     id="chart-bar-btn"
                     type="button"
+                    aria-pressed="false"
                     class="px-3 py-1 text-xs font-semibold rounded-lg text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-all cursor-pointer"
                   >
                     Bar Chart
@@ -389,6 +496,20 @@
               <div class="chart-wrapper">
                 <canvas id="comparisonChart"></canvas>
               </div>
+            </div>
+
+            <!-- Google Search Grounding Sources -->
+            <div
+              id="grounding-sources-section"
+              class="hidden bg-card-light dark:bg-card-dark p-4 rounded-2xl border border-border-light dark:border-border-dark shadow-sm"
+            >
+              <div class="flex items-center gap-1.5 mb-2.5">
+                <span class="material-symbols-outlined text-emerald-600 dark:text-emerald-400 text-base">travel_explore</span>
+                <h3 class="text-xs font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wider">
+                  Referensi Web (Google Search Grounding)
+                </h3>
+              </div>
+              <div id="grounding-sources-list" class="flex flex-wrap gap-2"></div>
             </div>
 
             <!-- Empty / No Results Notification -->
@@ -413,6 +534,57 @@
 
       </div>
     </main>
+
+    <!-- History Slide-over Backdrop & Drawer -->
+    <div
+      id="history-backdrop"
+      class="hidden fixed inset-0 bg-slate-900/40 backdrop-blur-[1px] z-50 transition-opacity"
+      aria-hidden="true"
+    ></div>
+    <aside
+      id="history-drawer"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="history-drawer-title"
+      class="hidden fixed top-0 right-0 h-full w-full max-w-md bg-card-light dark:bg-card-dark border-l border-border-light dark:border-border-dark z-50 flex flex-col shadow-2xl"
+    >
+      <div class="flex items-center justify-between p-4 border-b border-border-light dark:border-border-dark">
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined text-primary dark:text-blue-400">history</span>
+          <h2 id="history-drawer-title" class="font-bold text-slate-900 dark:text-white text-base">
+            Riwayat Rekomendasi
+          </h2>
+        </div>
+        <div class="flex items-center gap-2">
+          <button
+            id="clear-history-btn"
+            type="button"
+            class="hidden text-xs font-semibold text-red-600 dark:text-red-400 hover:underline px-2 py-1 rounded-lg cursor-pointer"
+          >
+            Hapus Semua
+          </button>
+          <button
+            id="history-close-btn"
+            type="button"
+            aria-label="Tutup panel riwayat"
+            class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-700 cursor-pointer"
+          >
+            <span class="material-symbols-outlined text-xl">close</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="flex-1 overflow-y-auto custom-scrollbar p-4">
+        <div id="history-empty" class="flex flex-col items-center justify-center text-center py-14 px-4">
+          <span class="material-symbols-outlined text-4xl text-slate-300 dark:text-slate-600 mb-2">history_toggle_off</span>
+          <p class="text-sm font-semibold text-slate-700 dark:text-slate-300">Belum Ada Riwayat</p>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+            Setiap hasil rekomendasi AI akan otomatis tersimpan di browser Anda agar mudah dibuka kembali.
+          </p>
+        </div>
+        <div id="history-list" class="space-y-3"></div>
+      </div>
+    </aside>
 
     <script src="script.js"></script>
   </body>

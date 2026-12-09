@@ -2,7 +2,7 @@
 
 **Laptop Advisor AI** adalah aplikasi web modern berbasis kecerdasan buatan (*AI*) yang dirancang untuk membantu pengguna—baik pemula maupun pengguna profesional—menemukan rekomendasi laptop paling ideal di pasar Indonesia berdasarkan anggaran, kebutuhan penggunaan spesifik, dan prioritas fitur pribadi.
 
-Didukung oleh **Google GenAI SDK (`gemini-3.7-flash`)**, aplikasi ini menganalisis spesifikasi pasar terkini secara *real-time* dan menyajikan hasil dalam format kartu terstruktur beserta grafik komparasi multi-dimensi.
+Didukung oleh **Google GenAI SDK (`gemini-2.5-flash`, dapat dikonfigurasi via `GEMINI_MODEL`)**, aplikasi ini menganalisis spesifikasi pasar terkini dan menyajikan hasil dalam format kartu terstruktur beserta grafik komparasi multi-dimensi.
 
 🔗 **[Demo Langsung Aplikasi](https://laptop-advisor-ai.vercel.app/)**
 
@@ -11,10 +11,12 @@ Didukung oleh **Google GenAI SDK (`gemini-3.7-flash`)**, aplikasi ini menganalis
 ## ✨ Fitur Unggulan
 
 - 🖥️ **Dashboard Satu Halaman (2-Kolom Terpisah)**:
-  - **Panel Kiri (Sticky Input)**: Kontrol terpadu untuk rentang anggaran, jumlah rekomendasi (3, 4, atau 5 pilihan), kebutuhan utama (*Kantor/Kuliah, Gaming, Kreasi Konten, Programming*), dan pemilihan prioritas (maksimal 2).
+  - **Panel Kiri (Sticky Input)**: Kontrol terpadu untuk rentang anggaran, jumlah rekomendasi (3, 4, atau 5 pilihan), kebutuhan utama (*Kantor/Kuliah, Gaming, Kreasi Konten, Programming*), prioritas fitur (maksimal 2), serta filter opsional **Sistem Operasi (OS)** dan **Merek** (maksimal 3).
   - **Panel Kanan (Dynamic Results)**: Hasil rekomendasi langsung tampil seketika tanpa perlu berpindah-pindah halaman atau step wizard.
-- 🧠 **Mesin Rekomendasi Berbasis AI**:
-  - Menggunakan model **Gemini 2.5 Flash** melalui **Google GenAI SDK** (`google-genai`) dengan *Structured JSON Output*.
+- 🧠 **Mesin Rekomendasi Berbasis AI + Google Search Grounding**:
+  - Menggunakan model **Gemini 2.5 Flash** (dapat dikonfigurasi via `GEMINI_MODEL`) melalui **Google GenAI SDK** (`google-genai`) dengan *Structured JSON Output* (Pydantic schema) dan dukungan **Google Search Grounding** (beserta sumber referensi web) agar harga & spesifikasi pasar Indonesia lebih mutakhir.
+- 🕘 **Riwayat Rekomendasi Lokal (`localStorage`)**:
+  - Menyimpan otomatis hingga 8 hasil rekomendasi terbaru di browser, dilengkapi drawer riwayat untuk memuat ulang hasil lama beserta grafiknya secara instan tanpa memanggil API ulang.
 - 📊 **Visualisasi Metrik Interaktif (Chart.js)**:
   - Menyajikan grafik komparasi 5 dimensi: *Performa*, *Portabilitas*, *Daya Baterai*, *Kualitas Layar*, dan *Value for Money*.
   - Dilengkapi tombol switcher untuk beralih antara **Radar Chart** dan **Bar Chart**.
@@ -23,7 +25,7 @@ Didukung oleh **Google GenAI SDK (`gemini-3.7-flash`)**, aplikasi ini menganalis
 - ✨ **Skeleton Shimmer Loading**:
   - Animasi placeholder modern saat AI memproses rekomendasi.
 - 🛒 **Integrasi Marketplace Langsung**:
-  - Setiap kartu rekomendasi dilengkapi estimasi harga pasar Indonesia (IDR), ringkasan ulasan AI, grid 4 spesifikasi kunci (CPU, GPU, RAM, Storage), dan tautan pencarian instan ke Tokopedia.
+  - Setiap kartu rekomendasi dilengkapi badge merek lokal (adaptif dark/light mode), skor rata-rata AI, estimasi harga pasar Indonesia (IDR), ringkasan ulasan AI, grid 4 spesifikasi kunci (CPU, GPU, RAM, Storage), serta tautan pencarian instan ke **Tokopedia** dan **Lazada**.
 
 ---
 
@@ -48,6 +50,7 @@ laptop-advisor-ai/
 │   ├── index.html           # Antarmuka Dashboard 2-Kolom & Dark Mode
 │   ├── script.js            # Interaksi DOM, validasi, Chart.js, & API fetch
 │   └── style.css            # Animasi shimmer skeleton & custom styles
+├── .env.example             # Template variabel lingkungan (GEMINI_API_KEY, GEMINI_MODEL)
 ├── .gitignore               # Daftar pengecualian Git (venv, cache, secrets)
 ├── requirements.txt         # Dependensi backend Python
 ├── vercel.json              # Konfigurasi routing & serverless build Vercel
@@ -84,27 +87,26 @@ pip install -r requirements.txt
 ```
 
 ### 3. Konfigurasi API Key Google Gemini
-Dapatkan API Key gratis di [Google AI Studio](https://aistudio.google.com/apikey), lalu atur di terminal Anda:
+Dapatkan API Key gratis di [Google AI Studio](https://aistudio.google.com/apikey), lalu salin file `.env.example` menjadi `.env` dan isi `GEMINI_API_KEY` Anda:
 
 ```bash
-# Windows (PowerShell):
-$env:GEMINI_API_KEY="API_KEY_GEMINI_ANDA"
-
-# Windows (CMD):
-set GEMINI_API_KEY=API_KEY_GEMINI_ANDA
-
-# Linux / macOS:
-export GEMINI_API_KEY="API_KEY_GEMINI_ANDA"
+# Salin template environment
+cp .env.example .env
 ```
 
-### 4. Jalankan Backend Server
+Isi file `.env`:
+```env
+GEMINI_API_KEY=API_KEY_GEMINI_ANDA
+GEMINI_MODEL=gemini-2.5-flash
+```
+
+*(Alternatifnya, Anda juga tetap bisa mengatur environment variable langsung di terminal.)*
+
+### 4. Jalankan Aplikasi (Backend + Frontend)
 ```bash
 flask --app api/index run
 ```
-*Server API akan aktif di `http://127.0.0.1:5000`.*
-
-### 5. Buka Frontend
-Buka file `public/index.html` menggunakan **Live Server** di VS Code atau web server lokal pilihan Anda.
+*Buka `http://127.0.0.1:5000` di browser Anda. Server Flask kini melayani tampilan frontend (`public/`) sekaligus endpoint API `/api/*` secara langsung.*
 
 ---
 
@@ -120,7 +122,9 @@ Menerima kriteria preferensi pengguna dan mengembalikan daftar rekomendasi lapto
   "budget_max": 15000000,
   "primary_use": "Gaming",
   "priorities": ["Performa", "Kualitas Layar"],
-  "recommendation_count": 3
+  "recommendation_count": 3,
+  "preferred_os": "Windows",
+  "preferred_brands": ["Lenovo", "ASUS"]
 }
 ```
 
@@ -131,8 +135,11 @@ Menerima kriteria preferensi pengguna dan mengembalikan daftar rekomendasi lapto
     {
       "nama": "Lenovo LOQ 15IAX9",
       "brand": "lenovo",
+      "sistem_operasi": "Windows 11",
       "harga": "12.000.000 - 13.500.000",
-      "sumber_harga": "Tokopedia, 2025",
+      "harga_min": 12000000,
+      "harga_max": 13500000,
+      "sumber_harga": "Tokopedia, 2026",
       "spesifikasi": {
         "CPU": "Intel Core i5-12450HX",
         "GPU": "NVIDIA GeForce RTX 3050 6GB",
@@ -150,7 +157,18 @@ Menerima kriteria preferensi pengguna dan mengembalikan daftar rekomendasi lapto
       "link_tokopedia": "https://www.tokopedia.com/search?q=Lenovo+LOQ+15IAX9",
       "link_lazada": "https://www.lazada.co.id/catalog/?q=Lenovo+LOQ+15IAX9"
     }
-  ]
+  ],
+  "meta": {
+    "model": "gemini-2.5-flash",
+    "grounded": true,
+    "search_queries": ["harga laptop gaming RTX 3050 Indonesia"],
+    "sources": [
+      {
+        "title": "Tokopedia - Lenovo LOQ 15",
+        "uri": "https://www.tokopedia.com/..."
+      }
+    ]
+  }
 }
 ```
 
