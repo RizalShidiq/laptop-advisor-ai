@@ -6,6 +6,8 @@ Didukung oleh **Google GenAI SDK (`gemini-2.5-flash`, dapat dikonfigurasi via `G
 
 🔗 **[Demo Langsung Aplikasi](https://laptop-advisor-ai.vercel.app/)**
 
+![Pratinjau Antarmuka Laptop Advisor AI](assets/preview-dashboard.png)
+
 ---
 
 ## ✨ Fitur Unggulan
@@ -46,6 +48,8 @@ Didukung oleh **Google GenAI SDK (`gemini-2.5-flash`, dapat dikonfigurasi via `G
 laptop-advisor-ai/
 ├── api/
 │   └── index.py             # Server Flask & integrasi Google GenAI SDK
+├── assets/
+│   └── preview-dashboard.png # Tangkapan layar pratinjau antarmuka dashboard
 ├── public/
 │   ├── index.html           # Antarmuka Dashboard 2-Kolom & Dark Mode
 │   ├── script.js            # Interaksi DOM, validasi, Chart.js, & API fetch
@@ -54,6 +58,7 @@ laptop-advisor-ai/
 ├── .gitignore               # Daftar pengecualian Git (venv, cache, secrets)
 ├── requirements.txt         # Dependensi backend Python
 ├── vercel.json              # Konfigurasi routing & serverless build Vercel
+├── LICENSE                  # Lisensi MIT
 └── README.md                # Dokumentasi proyek
 ```
 
