@@ -3,6 +3,7 @@ import logging
 import os
 import re
 from typing import Any
+from urllib.parse import quote_plus, urlparse
 
 from dotenv import load_dotenv
 from flask import Flask, jsonify, request, send_from_directory
@@ -10,7 +11,7 @@ from flask_cors import CORS
 from google import genai
 from google.genai import errors as genai_errors
 from google.genai import types
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 # Muat variabel lingkungan dari .env (berguna saat pengembangan lokal)
 load_dotenv()
@@ -59,7 +60,31 @@ MAX_PRIORITIES = 2
 MAX_PREFERRED_BRANDS = 3
 
 app = Flask(__name__, static_folder=PUBLIC_DIR, static_url_path="")
-CORS(app)
+app.config["MAX_CONTENT_LENGTH"] = 32 * 1024
+
+ALLOWED_ORIGINS = [
+    origin.strip()
+    for origin in os.environ.get("ALLOWED_ORIGINS", "").split(",")
+    if origin.strip()
+]
+if ALLOWED_ORIGINS:
+    CORS(app, resources={r"/api/*": {"origins": ALLOWED_ORIGINS}})
+
+ALLOWED_TOKOPEDIA_HOSTS = {"tokopedia.com", "www.tokopedia.com"}
+ALLOWED_LAZADA_HOSTS = {"lazada.co.id", "www.lazada.co.id"}
+
+
+def sanitize_marketplace_url(url: str, allowed_hosts: set[str], fallback_url: str) -> str:
+    raw = str(url or "").strip()
+    if raw:
+        try:
+            parsed = urlparse(raw)
+            host = (parsed.hostname or "").lower()
+            if parsed.scheme == "https" and host in allowed_hosts:
+                return raw
+        except ValueError:
+            pass
+    return fallback_url
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -99,6 +124,21 @@ class LaptopRecommendation(BaseModel):
     penjelasan: str
     link_tokopedia: str
     link_lazada: str
+
+    @model_validator(mode="after")
+    def validate_marketplace_links(self) -> "LaptopRecommendation":
+        query = quote_plus(self.nama.strip() or "laptop")
+        self.link_tokopedia = sanitize_marketplace_url(
+            self.link_tokopedia,
+            ALLOWED_TOKOPEDIA_HOSTS,
+            f"https://www.tokopedia.com/search?q={query}",
+        )
+        self.link_lazada = sanitize_marketplace_url(
+            self.link_lazada,
+            ALLOWED_LAZADA_HOSTS,
+            f"https://www.lazada.co.id/catalog/?q={query}",
+        )
+        return self
 
 
 class RecommendationResponse(BaseModel):
@@ -445,4 +485,4 @@ Instruksi Jawaban:
 
 
 if __name__ == "__main__":
-    app.run(host="127.0.0.1", port=5000, debug=True)
+    app.run(host="127.0.0.1", port=5000, debug=os.environ.get("FLASK_DEBUG") == "1")

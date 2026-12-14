@@ -1,5 +1,5 @@
-Flask
-google-genai
-flask-cors
-python-dotenv
-pydantic
+Flask>=3.1,<4
+google-genai>=1.0,<2
+flask-cors>=5.0,<6
+python-dotenv>=1.0,<2
+pydantic>=2.9,<3

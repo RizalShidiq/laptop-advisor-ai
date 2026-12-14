@@ -81,11 +81,19 @@ document.addEventListener("DOMContentLoaded", () => {
       .replace(/'/g, "&#39;");
   }
 
-  function sanitizeHttpUrl(url, fallbackUrl) {
+  const ALLOWED_TOKOPEDIA_HOSTS = ["tokopedia.com", "www.tokopedia.com"];
+  const ALLOWED_LAZADA_HOSTS = ["lazada.co.id", "www.lazada.co.id"];
+
+  function sanitizeHttpUrl(url, fallbackUrl, allowedHosts = null) {
     if (typeof url === "string" && url.trim() !== "") {
       try {
         const parsed = new URL(url.trim());
-        if (parsed.protocol === "https:" || parsed.protocol === "http:") {
+        const isAllowedProtocol = Array.isArray(allowedHosts)
+          ? parsed.protocol === "https:"
+          : parsed.protocol === "https:" || parsed.protocol === "http:";
+        const host = parsed.hostname.toLowerCase();
+        const isAllowedHost = !Array.isArray(allowedHosts) || allowedHosts.includes(host);
+        if (isAllowedProtocol && isAllowedHost) {
           return parsed.href;
         }
       } catch {
@@ -150,10 +158,17 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function initTheme() {
-    const isDark =
-      localStorage.getItem("theme") === "dark" ||
-      (!("theme" in localStorage) &&
-        window.matchMedia("(prefers-color-scheme: dark)").matches);
+    let isDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+    try {
+      const savedTheme = localStorage.getItem("theme");
+      if (savedTheme === "dark") {
+        isDark = true;
+      } else if (savedTheme === "light") {
+        isDark = false;
+      }
+    } catch {
+      // Abaikan jika browser memblokir akses localStorage
+    }
     updateThemeUI(isDark);
   }
 
@@ -161,7 +176,11 @@ document.addEventListener("DOMContentLoaded", () => {
     themeToggleBtn.addEventListener("click", () => {
       const isCurrentlyDark = document.documentElement.classList.contains("dark");
       const newTheme = isCurrentlyDark ? "light" : "dark";
-      localStorage.setItem("theme", newTheme);
+      try {
+        localStorage.setItem("theme", newTheme);
+      } catch {
+        // Tetap perbarui tema UI walau localStorage tidak tersedia
+      }
       updateThemeUI(!isCurrentlyDark);
 
       // Re-render chart jika ada rekomendasi yang sedang ditampilkan
@@ -174,12 +193,23 @@ document.addEventListener("DOMContentLoaded", () => {
   initTheme();
 
   // ----- LOCALSTORAGE RECOMMENDATION HISTORY -----
+  function isValidHistoryEntry(item) {
+    return (
+      Boolean(item) &&
+      typeof item === "object" &&
+      typeof item.id === "string" &&
+      Boolean(item.choices) &&
+      typeof item.choices === "object" &&
+      Array.isArray(item.rekomendasi)
+    );
+  }
+
   function loadHistory() {
     try {
       const raw = localStorage.getItem(HISTORY_STORAGE_KEY);
       if (!raw) return [];
       const parsed = JSON.parse(raw);
-      return Array.isArray(parsed) ? parsed : [];
+      return Array.isArray(parsed) ? parsed.filter(isValidHistoryEntry) : [];
     } catch {
       return [];
     }
@@ -845,7 +875,7 @@ document.addEventListener("DOMContentLoaded", () => {
       },
     };
 
-    if (presets[normalized]) {
+    if (Object.hasOwn(presets, normalized)) {
       return presets[normalized];
     }
 
@@ -899,8 +929,12 @@ document.addEventListener("DOMContentLoaded", () => {
         const encodedQuery = encodeURIComponent(laptop.nama || "laptop");
         const defaultTokoLink = `https://www.tokopedia.com/search?q=${encodedQuery}`;
         const defaultLazadaLink = `https://www.lazada.co.id/catalog/?q=${encodedQuery}`;
-        const tokolink = escapeHtml(sanitizeHttpUrl(laptop.link_tokopedia, defaultTokoLink));
-        const lazadaLink = escapeHtml(sanitizeHttpUrl(laptop.link_lazada, defaultLazadaLink));
+        const tokolink = escapeHtml(
+          sanitizeHttpUrl(laptop.link_tokopedia, defaultTokoLink, ALLOWED_TOKOPEDIA_HOSTS)
+        );
+        const lazadaLink = escapeHtml(
+          sanitizeHttpUrl(laptop.link_lazada, defaultLazadaLink, ALLOWED_LAZADA_HOSTS)
+        );
 
         return `
           <div class="bg-card-light dark:bg-card-dark rounded-2xl border border-border-light dark:border-border-dark p-5 shadow-sm hover:shadow-md transition-all duration-200 fade-in">
@@ -1016,19 +1050,18 @@ document.addEventListener("DOMContentLoaded", () => {
         laptop.skor.value ?? 8.5,
       ];
     }
-    const base = 7 + (index === 0 ? 1.5 : index === 1 ? 1.0 : 0.5);
-    return [
-      Math.min(9.5, base + (Math.random() * 1.5 - 0.7)),
-      Math.min(9.5, base + (Math.random() * 1.5 - 0.7)),
-      Math.min(9.5, base + (Math.random() * 1.5 - 0.7)),
-      Math.min(9.5, base + (Math.random() * 1.5 - 0.7)),
-      Math.min(9.5, base + (Math.random() * 1.5 - 0.7)),
-    ].map((val) => Number(val.toFixed(1)));
+    const base = Number((7.5 + (index === 0 ? 1.0 : index === 1 ? 0.5 : 0)).toFixed(1));
+    return [base, base, base, base, base];
   }
 
   function renderComparisonChart(recommendations, type = "radar") {
     const canvas = document.getElementById("comparisonChart");
     if (!canvas || !recommendations || recommendations.length === 0) return;
+
+    if (typeof Chart !== "function") {
+      if (chartSection) chartSection.classList.add("hidden");
+      return;
+    }
 
     if (comparisonChartInstance) {
       comparisonChartInstance.destroy();
